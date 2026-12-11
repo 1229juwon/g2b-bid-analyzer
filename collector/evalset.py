@@ -51,6 +51,8 @@ def _match(rule, row):
     _, _, title, _, price = row
     if not re.search(rule["title"], title or "", re.I):
         return False
+    if rule.get("not_title") and re.search(rule["not_title"], title or "", re.I):
+        return False
     p = float(price) if price is not None else None
     if rule.get("min_price") and (p is None or p < rule["min_price"]):
         return False
@@ -59,14 +61,25 @@ def _match(rule, row):
     return True
 
 
-def build(days: int, rules_path: Path, out: Path, spare: int):
+def _existing(path: Path):
+    if not path or not path.exists():
+        return set()
+    with path.open(encoding="utf-8-sig") as f:
+        return {(r["bid_ntce_no"], r["bid_ntce_ord"]) for r in csv.DictReader(f)}
+
+
+def build(days: int, rules_path: Path, out: Path, spare: int, group: str = None, exclude_set: Path = None):
     rules = yaml.safe_load(rules_path.read_text(encoding="utf-8"))
     pool = _pool(days)
     log.info("후보 풀: 최근 %d일 정보화사업 공고 %d건", days, len(pool))
 
-    used, rows, summary = set(), [], []
-    for label, group in (("참여", "positive"), ("제외", "negative")):
-        for rule in rules.get(group) or []:
+    used, rows, summary = _existing(exclude_set), [], []
+    if used:
+        log.info("이미 확정된 %d건 제외", len(used))
+    for label, grp in (("참여", "positive"), ("제외", "negative")):
+        if group and grp != group:
+            continue
+        for rule in rules.get(grp) or []:
             take = int(rule.get("take", 2))
             picked, insts = [], set()
             for r in pool:
@@ -192,13 +205,16 @@ def main():
     b.add_argument("--rules", default=str(EVAL_DIR / "eval_rules.yaml"))
     b.add_argument("--out", default=str(EVAL_DIR / "candidates.csv"))
     b.add_argument("--spare", type=int, default=1, help="규칙별 예비 후보 수")
+    b.add_argument("--group", choices=["positive", "negative"], help="한쪽 규칙만 실행")
+    b.add_argument("--exclude-set", help="이미 확정한 eval_set.csv (여기 있는 공고는 후보에서 제외)")
     r = sub.add_parser("run")
     r.add_argument("--set", default=str(EVAL_DIR / "eval_set.csv"))
     r.add_argument("--threshold", type=int, default=60)
     r.add_argument("--limit", type=int)
     a = ap.parse_args()
     if a.cmd == "build":
-        build(a.days, Path(a.rules), Path(a.out), a.spare)
+        build(a.days, Path(a.rules), Path(a.out), a.spare, a.group,
+              Path(a.exclude_set) if a.exclude_set else None)
     else:
         run(Path(a.set), a.threshold, a.limit)
 
