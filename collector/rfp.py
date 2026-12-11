@@ -189,7 +189,8 @@ RFP_SYSTEM = """당신은 공공 SI 사업 입찰 전략 컨설턴트입니다.
 - risks: 짧은 기간, 과도한 요구, 지체상금, 무상 유지보수, 저작권 귀속, 보안 요건 등 사업 수행상 위험.
 - questions_for_client: 문서에서 불명확해 발주처에 질의할 사항.
 - 문서가 잘린 경우 그 사실을 감안할 것.
-- 모든 문장은 한국어로 간결하게."""
+- 회사 프로필의 '판단 원칙'이 있으면 우선 적용할 것.
+- summary는 2~3문장, 각 목록 항목은 한 문장으로 간결하게. 모든 문장은 한국어."""
 
 
 def call_llm_rfp(company: str, raw: dict, rfp_text: str, truncated: bool) -> dict:
@@ -200,7 +201,7 @@ def call_llm_rfp(company: str, raw: dict, rfp_text: str, truncated: bool) -> dic
                                     f"[첨부 문서]{note}{rfp_text}\n\n위 내용을 분석해 JSON으로 답하세요."},
     ]
     return chat_json(messages, RFP_SCHEMA, "rfp_analysis",
-                     12000 if config.LLM_THINKING else 4096, 1200)
+                     12000 if config.LLM_THINKING else 6144, 1200)
 
 
 def process(bid_no: str, bid_ord: str, raw: dict, company: str, docs_only=False, fetch=True):

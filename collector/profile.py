@@ -29,4 +29,7 @@ def company_text(p: dict) -> str:
         "주요 수행실적:\n" + "\n".join(f"- {r}" for r in (c.get("references") or [])),
         "주력 분야:\n" + "\n".join(f"- {a}" for a in p.get("focus_areas") or []),
     ]
+    rules = p.get("decision_rules") or []
+    if rules:
+        lines.append("판단 원칙 (반드시 우선 적용):\n" + "\n".join(f"- {r}" for r in rules))
     return "\n".join(lines)

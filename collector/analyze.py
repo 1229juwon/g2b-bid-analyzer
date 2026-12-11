@@ -58,7 +58,8 @@ SYSTEM = """당신은 공공 SI 사업 입찰 전략 컨설턴트입니다.
 - 첨부 제안요청서는 아직 읽지 않았으므로, 과업 범위는 공고명·분류·기관을 근거로 추정했다고 밝힐 것.
 - evaluation: 기술/가격 평가 비율과 낙찰방법으로 본 경쟁 양상 한두 문장.
 - next_actions: 영업/PM이 바로 할 일 (예: 제안요청서 확인 항목, 설명회 참석, 공동수급 검토).
-- 모든 문장은 한국어로 간결하게."""
+- 회사 프로필의 '판단 원칙'이 있으면 공고명·고객 유형 같은 표면 단서보다 우선 적용할 것.
+- summary는 2~3문장, 각 목록 항목은 한 문장으로 간결하게. 모든 문장은 한국어."""
 
 FIELDS = [
     ("bidNtceNo", "공고번호"), ("bidNtceOrd", "차수"), ("bidNtceNm", "공고명"),
@@ -134,7 +135,10 @@ def chat_json(messages: list, schema: dict, name: str, max_tokens: int, timeout:
             r = requests.post(config.LLM_URL, json=payload, timeout=timeout)
             if r.status_code != 200:
                 raise RuntimeError(f"LLM HTTP {r.status_code}: {r.text[:300]}")
-            content = r.json()["choices"][0]["message"].get("content") or ""
+            choice = r.json()["choices"][0]
+            content = choice["message"].get("content") or ""
+            if choice.get("finish_reason") == "length":
+                raise RuntimeError(f"출력 한도({max_tokens} 토큰) 초과로 응답이 잘림")
             if content.count("!") > 50 and len(content.replace("!", "").strip()) < 20:
                 raise RuntimeError("모델 출력 이상('!!!' 반복): 입력이 너무 길 수 있음. RFP_MAX_CHARS를 줄이세요")
             res = _parse_json(content)
@@ -152,7 +156,7 @@ def call_llm(company: str, raw: dict) -> dict:
         {"role": "user", "content": f"[회사 프로필]\n{company}\n\n[입찰공고]\n{bid_text(raw)}\n\n위 공고를 분석해 JSON으로 답하세요."},
     ]
     return chat_json(messages, SCHEMA, "bid_analysis",
-                     8192 if config.LLM_THINKING else 2048, 600)
+                     8192 if config.LLM_THINKING else 4096, 600)
 
 
 def _work(company, row):
