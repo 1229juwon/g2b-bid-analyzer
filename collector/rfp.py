@@ -57,7 +57,8 @@ def list_attachments(raw: dict, bid_no: str, bid_ord: str) -> list:
         files.append({"source": "spec", "doc_div": "표준공고서", "name": "표준공고서",
                       "url": html.unescape(raw["stdNtceDocUrl"])})
     try:
-        for it in fetch_all(config.BID_BASE, config.EORDER_OP, {"inqryDiv": "2", "bidNtceNo": bid_no}, rows=100):
+        for it in fetch_all(config.BID_BASE, config.EORDER_OP, {"inqryDiv": "2", "bidNtceNo": bid_no},
+                              rows=100, key=config.BID_SERVICE_KEY):
             if str(it.get("bidNtceOrd") or bid_ord) != bid_ord or not it.get("eorderAtchFileUrl"):
                 continue
             files.append({"source": "eorder", "doc_div": it.get("eorderDocDivNm") or "e발주",

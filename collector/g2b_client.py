@@ -61,9 +61,9 @@ def _parse_body(text: str, status: int):
     return items, total
 
 
-def fetch_page(base: str, op: str, params: dict, page: int, rows: int):
+def fetch_page(base: str, op: str, params: dict, page: int, rows: int, key: str = None):
     q = {
-        "serviceKey": config.SERVICE_KEY,
+        "serviceKey": key or config.SERVICE_KEY,
         "type": "json",
         "pageNo": page,
         "numOfRows": rows,
@@ -84,12 +84,12 @@ def fetch_page(base: str, op: str, params: dict, page: int, rows: int):
     raise G2BError(f"{op} page={page} 실패: {last_err}")
 
 
-def fetch_all(base: str, op: str, params: dict, rows: int = None):
+def fetch_all(base: str, op: str, params: dict, rows: int = None, key: str = None):
     """모든 페이지를 돌며 item을 하나씩 돌려줍니다."""
     rows = rows or config.ROWS_PER_PAGE
     page = 1
     while True:
-        items, total = fetch_page(base, op, params, page, rows)
+        items, total = fetch_page(base, op, params, page, rows, key)
         yield from items
         if not items or page * rows >= total:
             break

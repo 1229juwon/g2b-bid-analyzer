@@ -25,7 +25,7 @@ PRESPEC_CANDIDATES = [
 ]
 
 
-def probe(label, candidates, env_base, env_op):
+def probe(label, candidates, env_base, env_op, key=None):
     end = datetime.now()
     start = end - timedelta(hours=24)
     params = {"inqryDiv": "1", "inqryBgnDt": fmt(start), "inqryEndDt": fmt(end)}
@@ -37,7 +37,7 @@ def probe(label, candidates, env_base, env_op):
         seen.add((base, op))
         print(f"- {base}/{op}")
         try:
-            items, total = fetch_page(base, op, params, 1, 3)
+            items, total = fetch_page(base, op, params, 1, 3, key)
         except G2BError as e:
             print(f"  실패: {str(e)[:300]}")
             continue
@@ -55,11 +55,12 @@ def probe(label, candidates, env_base, env_op):
 
 
 def main():
-    if not config.SERVICE_KEY:
-        print("G2B_SERVICE_KEY가 비어 있습니다. .env를 확인하세요.")
+    if not (config.BID_SERVICE_KEY or config.PRESPEC_SERVICE_KEY):
+        print("인증키가 비어 있습니다. .env의 G2B_SERVICE_KEY 또는 서비스별 키를 확인하세요.")
         return
-    probe("입찰공고정보서비스(용역)", BID_CANDIDATES, "G2B_BID_BASE", "G2B_BID_OP")
-    probe("사전규격정보서비스(용역)", PRESPEC_CANDIDATES, "G2B_PRESPEC_BASE", "G2B_PRESPEC_OP")
+    probe("입찰공고정보서비스(용역)", BID_CANDIDATES, "G2B_BID_BASE", "G2B_BID_OP", config.BID_SERVICE_KEY)
+    probe("사전규격정보서비스(용역)", PRESPEC_CANDIDATES, "G2B_PRESPEC_BASE", "G2B_PRESPEC_OP",
+          config.PRESPEC_SERVICE_KEY)
 
 
 if __name__ == "__main__":

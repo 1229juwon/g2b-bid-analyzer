@@ -17,20 +17,22 @@ from .normalize import norm_bid, norm_prespec
 log = logging.getLogger("collect")
 
 SOURCES = {
-    "bid": (lambda: config.BID_BASE, lambda: config.BID_OP, norm_bid, db.upsert_bid, "bid_ntce_no"),
-    "prespec": (lambda: config.PRESPEC_BASE, lambda: config.PRESPEC_OP, norm_prespec, db.upsert_prespec, "bf_spec_rgst_no"),
+    "bid": (lambda: config.BID_BASE, lambda: config.BID_OP, norm_bid, db.upsert_bid, "bid_ntce_no",
+            lambda: config.BID_SERVICE_KEY),
+    "prespec": (lambda: config.PRESPEC_BASE, lambda: config.PRESPEC_OP, norm_prespec, db.upsert_prespec,
+                "bf_spec_rgst_no", lambda: config.PRESPEC_SERVICE_KEY),
 }
 
 
 def collect_source(conn, name: str, start: datetime, end: datetime) -> int:
-    base_f, op_f, norm, upsert, key = SOURCES[name]
+    base_f, op_f, norm, upsert, key, key_f = SOURCES[name]
     total = 0
     for ws, we in windows(start, end, hours=24):
         params = {"inqryDiv": "1", "inqryBgnDt": fmt(ws), "inqryEndDt": fmt(we)}
         n = 0
         try:
             with conn.cursor() as cur:
-                for it in fetch_all(base_f(), op_f(), params):
+                for it in fetch_all(base_f(), op_f(), params, key=key_f()):
                     row = norm(it)
                     if not row.get(key):
                         continue

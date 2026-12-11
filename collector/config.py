@@ -7,6 +7,9 @@ load_dotenv()
 
 # 공공데이터포털 인증키 (일반 인증키 'Decoding' 값을 넣으세요)
 SERVICE_KEY = os.environ.get("G2B_SERVICE_KEY", "")
+# 서비스마다 인증키가 다르면 각각 지정 (비우면 G2B_SERVICE_KEY 사용)
+BID_SERVICE_KEY = os.getenv("G2B_BID_SERVICE_KEY") or SERVICE_KEY          # 입찰공고 + e발주 첨부
+PRESPEC_SERVICE_KEY = os.getenv("G2B_PRESPEC_SERVICE_KEY") or SERVICE_KEY  # 사전규격
 
 # DB
 DB_DSN = os.getenv("DB_DSN", "postgresql://g2b:g2b@127.0.0.1:15432/g2b")
