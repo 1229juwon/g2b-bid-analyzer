@@ -1,0 +1,48 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: g2b-db
+    environment:
+      POSTGRES_USER: g2b
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: g2b
+      TZ: Asia/Seoul
+      PGTZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - ./data/pg:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U g2b -d g2b"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  collector:
+    build: .
+    container_name: g2b-collector
+    network_mode: host          # localhost:18010(임베딩), localhost:15432(DB) 접근용
+    env_file: .env
+    volumes:
+      - ${PROFILE_FILE:-./profile.yaml}:/app/profile.yaml:ro   # 회사 프로필 (재빌드 불필요)
+      - ./out:/app/out                        # 리포트 저장 위치
+      - ./files:/app/files                    # 내려받은 첨부파일
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: g2b-api
+    network_mode: host          # 0.0.0.0:18020 으로 열림
+    env_file: .env
+    volumes:
+      - ${PROFILE_FILE:-./profile.yaml}:/app/profile.yaml:ro
+      - ./files:/app/files
+    command: ["uvicorn", "collector.api:app", "--host", "0.0.0.0", "--port", "18020", "--workers", "2"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped

@@ -1,0 +1,14 @@
+.env
+*.env
+!.env.example
+profile.yaml
+data/
+files/*
+!files/.keep
+out/*
+!out/.keep
+__pycache__/
+*.pyc
+.venv/
+*.log
+.DS_Store

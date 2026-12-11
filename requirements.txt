@@ -1,0 +1,11 @@
+requests>=2.31
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+pyyaml>=6.0
+pymupdf>=1.24
+pyhwp>=0.1b15
+python-docx>=1.1
+openpyxl>=3.1
+olefile>=0.47
+fastapi>=0.110
+uvicorn>=0.29
