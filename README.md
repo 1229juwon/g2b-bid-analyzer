@@ -137,7 +137,8 @@ docker compose up -d collector api
 - [ ] 긴 제안요청서 목차 인식 (평가기준·참가자격 장 우선 투입)
 - [ ] 낙찰정보 기반 경쟁사·투찰률 분석
 - [ ] 스캔 PDF OCR
-- [ ] LLMOps: Langfuse 트레이싱, 평가 세트, Grafana 모니터링
+- [x] 평가 세트 (규칙 기반 후보 선정, 정확도·정밀도·재현율 측정)
+- [ ] LLMOps: Langfuse 트레이싱, Grafana 모니터링
 - [ ] 피드백 데이터 기반 적합도 판단 LoRA 학습
 
 ## 📁 구조
@@ -153,6 +154,7 @@ collector/
   extract.py      HWP/HWPX/PDF/DOCX/XLSX/ZIP 텍스트 추출
   api.py          FastAPI (Open WebUI 연동)
   report.py       리포트 · feedback.py 피드백 · run_loop.py 주기 실행
+  evalset.py      평가 세트 후보 선정 · 정확도 측정
 openwebui/        Open WebUI 도구 코드, 시스템 프롬프트
 db/               스키마
 ```

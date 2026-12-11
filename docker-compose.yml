@@ -28,6 +28,7 @@ services:
       - ${PROFILE_FILE:-./profile.yaml}:/app/profile.yaml:ro   # 회사 프로필 (재빌드 불필요)
       - ./out:/app/out                        # 리포트 저장 위치
       - ./files:/app/files                    # 내려받은 첨부파일
+      - ${EVAL_DIR:-./eval}:/app/eval         # 평가 세트 (규칙, 결과)
     depends_on:
       db:
         condition: service_healthy

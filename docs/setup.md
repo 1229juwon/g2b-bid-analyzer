@@ -210,3 +210,22 @@ Open WebUI → 워크스페이스 → 도구 → `+` → `openwebui/g2b_tool.py`
 - R26BK01891465 제안요청서 읽고 분석해줘
 - 이 공고는 우리랑 안 맞아 (피드백 기록)
 - 수집 현황 알려줘
+
+---
+
+# 평가 세트 (분석 품질 측정)
+
+정답을 아는 공고 30건 정도로, 프롬프트·프로필·모델을 바꿀 때마다 정확도를 숫자로 비교합니다.
+
+```bash
+# 1) 규칙 파일 준비 (회사 실적 기준으로 작성)
+cp eval/eval_rules.example.yaml eval/eval_rules.yaml   # 또는 .env 의 EVAL_DIR 로 다른 폴더 지정
+
+# 2) 후보 뽑기 → eval/candidates.csv
+docker compose run --rm collector python -m collector.evalset build --days 60
+
+# 3) candidates.csv 검토: use(Y/N), label(참여/제외) 수정 → eval/eval_set.csv 로 저장
+
+# 4) 평가 실행 (DB 저장 안 함) → eval/results/*.csv, eval/history.csv
+docker compose run --rm collector python -m collector.evalset run
+```

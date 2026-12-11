@@ -12,3 +12,5 @@ __pycache__/
 .venv/
 *.log
 .DS_Store
+eval/*
+!eval/eval_rules.example.yaml
